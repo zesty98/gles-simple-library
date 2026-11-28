@@ -1,6 +1,7 @@
 package com.gomdev.gles;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.opengl.GLES20;
 import android.util.Log;
 
@@ -305,6 +306,32 @@ public final class GLESShader {
     public void useProgram() {
         GLES20.glUseProgram(mProgram);
     }
+
+    public void texSubImage2D(int target, int level, int xoffset, int yoffset,
+                              int width, int height, int format, int type, int offset) {
+        nTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, offset);
+    }
+
+    public void mapBufferRange(int size) {
+        nMapBufferRange(size);
+    }
+
+    public void uploadBuffer(Bitmap bitmap, int stride, int x, int y, int width, int height) {
+        nUploadBuffer(bitmap, stride, x, y, width, height);
+    }
+
+    public void unmapBuffer() {
+        nUnmapBuffer();
+    }
+
+    private native void nTexSubImage2D(int target, int level, int xoffset, int yoffset,
+                                       int width, int height, int format, int type, int offset);
+
+    private native void nMapBufferRange(int size);
+
+    private native void nUploadBuffer(Bitmap bitmap, int stride, int x, int y, int width, int height);
+
+    private native void nUnmapBuffer();
 
     private native int nLoadProgramBinary(int program, int binaryFormat,
                                           String fileName);

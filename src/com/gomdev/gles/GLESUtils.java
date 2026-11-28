@@ -428,8 +428,15 @@ public final class GLESUtils {
     }
 
     public static Bitmap drawTextToBitmap(int x, int y, String str, Paint paint, Bitmap bitmap) {
+        return drawTextToBitmap(x, y, str, paint, bitmap, true);
+    }
+
+    public static Bitmap drawTextToBitmap(int x, int y, String str, Paint paint, Bitmap bitmap,
+                                          boolean clearBackground) {
         Canvas canvas = new Canvas(bitmap);
-        bitmap.eraseColor(0xFFFFFFFF);
+        if (clearBackground) {
+            bitmap.eraseColor(0xFFFFFFFF);
+        }
 
 //        Drawable background = context.getResources().getDrawable(bgResID);
 //        background.setBounds(0, 0, 256, 256);
