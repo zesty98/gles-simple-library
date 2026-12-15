@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
+
+android {
+    namespace = 'com.gomdev.gles'
+    compileSdk = 37
+
+    // Java 전용이다. 꺼 두지 않으면 배포된 SDK 에 kotlin-stdlib 의존성이 딸려 간다.
+    enableKotlin = false
+
+    defaultConfig {
+        minSdk = 21
+
+        // 지정하지 않으면 compileSdk(37)가 들어가 가져다 쓰는 프로젝트도 37 로 올려야 한다.
+        aarMetadata {
+            minCompileSdk = 21
+        }
+    }
+
+    // 소스는 예전 구조(src/com/gomdev/gles) 그대로 둔다. 이 폴더를 통째로 복사해 쓰는 앱이 있다.
+    sourceSets {
+        main {
+            java.srcDirs = ['src']
+        }
+    }
+
+    // 네이티브 라이브러리(libgomdev.so)를 ndk-build 로 빌드해 AAR 에 함께 넣는다.
+    externalNativeBuild {
+        ndkBuild {
+            path = 'jni/Android.mk'
+        }
+    }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
+}
+
+// 다른 프로젝트에서는 mavenLocal() 저장소를 추가하고 'com.gomdev:gles:<version>' 으로 가져다 쓴다.
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = 'com.gomdev'
+            artifactId = 'gles'
+            version = '1.02'
+
+            afterEvaluate {
+                from components.release
+            }
+        }
+    }
+}
+
+// 빌드(assemble · build)가 끝나면 로컬 Maven 저장소(~/.m2)에 바로 배포한다.
+tasks.named('assemble') {
+    finalizedBy 'publishToMavenLocal'
+}

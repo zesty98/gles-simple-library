@@ -15,6 +15,10 @@ public final class GLESShader {
     static final String TAG = GLESConfig.TAG + "_" + CLASS;
     static final boolean DEBUG = GLESConfig.DEBUG;
 
+    static {
+        System.loadLibrary("gomdev");
+    }
+
     private final Context mContext;
 
     private final Version mVersion;
