@@ -419,7 +419,7 @@ public class GLES20Renderer extends GLESRenderer {
                             GLES20.GL_UNSIGNED_SHORT, indexBuffer);
                     break;
                 case TRIANGLE_STRIP:
-                    GLES20.glDrawElements(GLES20.GL_TRIANGLE_FAN,
+                    GLES20.glDrawElements(GLES20.GL_TRIANGLE_STRIP,
                             indexBuffer.capacity(),
                             GLES20.GL_UNSIGNED_SHORT, indexBuffer);
                     break;

@@ -324,9 +324,9 @@ public final class GLESUtils {
         dstData = new int[dstWidth * dstHeight];
 
         int[] srcIndex = new int[4];
-        byte r = 0;
-        byte g = 0;
-        byte b = 0;
+        int r = 0;
+        int g = 0;
+        int b = 0;
         int sample;
         int dstColor;
         int srcColor;
@@ -346,8 +346,8 @@ public final class GLESUtils {
                 // Sum all pixels
                 for (sample = 0; sample < 4; sample++) {
                     srcColor = srcData[srcIndex[sample]];
-                    r += (srcColor & 0x00FF0000 >> 16);
-                    g += (srcColor & 0x0000FF00 >> 8);
+                    r += (srcColor & 0x00FF0000) >> 16;
+                    g += (srcColor & 0x0000FF00) >> 8;
                     b += (srcColor & 0x000000FF);
                 }
 

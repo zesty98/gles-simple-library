@@ -1,8 +1,6 @@
 package com.gomdev.gles;
 
-import android.annotation.TargetApi;
 import android.opengl.GLES30;
-import android.os.Build;
 import android.util.Log;
 
 import com.gomdev.gles.GLESVertexInfo.PrimitiveMode;
@@ -10,7 +8,6 @@ import com.gomdev.gles.GLESVertexInfo.PrimitiveMode;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 
-@TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
 public final class GLES30Renderer extends GLES20Renderer {
     static final String CLASS = "GLES30Renderer";
     static final String TAG = GLESConfig.TAG + "_" + CLASS;
@@ -425,7 +422,7 @@ public final class GLES30Renderer extends GLES20Renderer {
                             GLES30.GL_UNSIGNED_SHORT, indexBuffer, instanceCount);
                     break;
                 case TRIANGLE_STRIP:
-                    GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLE_FAN,
+                    GLES30.glDrawElementsInstanced(GLES30.GL_TRIANGLE_STRIP,
                             indexBuffer.capacity(),
                             GLES30.GL_UNSIGNED_SHORT, indexBuffer, instanceCount);
                     break;

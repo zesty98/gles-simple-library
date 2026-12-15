@@ -60,7 +60,7 @@ public final class GLESCamera {
     }
 
     public float[] getPVMatrix() {
-        if (mVMatrix != null || mPMatrix != null) {
+        if (mVMatrix != null && mPMatrix != null) {
             float[] vpMatrix = new float[16];
 
             Matrix.multiplyMM(vpMatrix, 0, mPMatrix, 0, mVMatrix, 0);
