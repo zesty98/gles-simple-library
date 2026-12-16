@@ -7,6 +7,7 @@
 #include <GLES3/gl3ext.h>
 #include <EGL/egl.h>
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <android/log.h>
@@ -69,7 +70,7 @@ void removeBinaryFromList(BinaryInfo* info, bool needToDelete) {
     }
 }
 
-void dump(char* str) {
+void dump(const char* str) {
     LOGI("dump() %s", str);
 
     if (spRoot == NULL) {
@@ -140,7 +141,7 @@ void add(BinaryInfo* info) {
     numOfBinaryInfo = getNumOfBinaryInfo();
 }
 
-BinaryInfo* find(char* name) {
+BinaryInfo* find(const char* name) {
     if (spRoot == NULL) {
         return NULL;
     }
@@ -158,20 +159,26 @@ BinaryInfo* find(char* name) {
 }
 
 void clear() {
+    if (spRoot == NULL) {
+        return;
+    }
+
     BinaryInfo* info = spRoot->next;
     BinaryInfo* temp = NULL;
 
-    do {
+    while (info != NULL) {
         temp = info->next;
         removeBinary(info);
-    } while(temp != NULL);
+        info = temp;
+    }
 
     free(spRoot);
+    spRoot = NULL;
 }
 
 
 
-BinaryInfo* readFile(char* fileName) {
+BinaryInfo* readFile(const char* fileName) {
     FILE *fp = fopen(fileName, "rb");
     if (fp == NULL) {
         LOGE("\treadFile() file open fail");
@@ -179,41 +186,51 @@ BinaryInfo* readFile(char* fileName) {
     }
 
     fseek(fp, 0, SEEK_END);
-    int length = ftell(fp);
+    long length = ftell(fp);
 #ifdef DEBUG
-    LOGI("\treadFile() length=%d", length);
+    LOGI("\treadFile() length=%ld", length);
 #endif
     fseek(fp, 0, SEEK_SET);
+
+    if (length <= 0) {
+        LOGE("\treadFile() invalid length %ld", length);
+        fclose(fp);
+        return NULL;
+    }
 
     void* binary = (GLvoid*) malloc(length);
     if (binary == NULL) {
         LOGE("\treadFile() malloc fail");
+        fclose(fp);
         return NULL;
     }
 
-    ssize_t size = fread(binary, 1, length, fp);
+    size_t size = fread(binary, 1, length, fp);
 
-    if (size == -1) {
-        LOGE("\treadFile() file read fail %d", size);
+    fclose(fp);
+
+    if (size != (size_t) length) {
+        LOGE("\treadFile() file read fail %zu/%ld", size, length);
         free(binary);
         return NULL;
     }
-
-    fclose(fp);
 
     char* name = copyFileName(fileName);
 
     BinaryInfo* binaryInfo = (BinaryInfo*) malloc(sizeof(BinaryInfo));
     if (binaryInfo != NULL) {
-        binaryInfo->length = length;
+        binaryInfo->length = (int) length;
         binaryInfo->binary = binary;
         binaryInfo->name = name;
+    } else {
+        free(name);
+        free(binary);
     }
 
     return binaryInfo;
 }
 
-void checkGLError(char* str) {
+void checkGLError(const char* str) {
 #ifdef DEBUG
     int error = 0;
     if ((error = glGetError()) != 0x0) {
@@ -264,7 +281,8 @@ jstring JNICALL Java_com_gomdev_gles_GLESShader_nGetProgramInfoLog(
 
 void JNICALL Java_com_gomdev_gles_GLESShader_nTexSubImage2D
   (JNIEnv *_env, jobject _this, jint target, jint level, jint xoffset, jint yoffset, jint width, jint height, jint format, jint type, jint offset) {
-  glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (void*)offset);
+  // offset is a byte offset into the bound GL_PIXEL_UNPACK_BUFFER, not a pointer.
+  glTexSubImage2D(target, level, xoffset, yoffset, width, height, format, type, (const void*) (intptr_t) offset);
 }
 
 int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
@@ -273,7 +291,7 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
     GLint binaryLength;
     GLvoid* binary;
     FILE* outfile;
-    GLenum binaryFormat;
+    GLenum binaryFormat = 0;
 
     const char* fileName = env->GetStringUTFChars(str, NULL);
     if(fileName != NULL)
@@ -289,6 +307,8 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
         if(binary == NULL)
         {
             LOGE("nRetrieveProgramBinary() malloc fail");
+            env->ReleaseStringUTFChars(str, fileName);
+            return 0;
         }
 
 //        if (glGetProgramBinaryOES == NULL) {
@@ -304,6 +324,7 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
             LOGE("nRetrieveProgramBinary() fileName=%s", fileName);
             LOGE("nRetrieveProgramBinary() fopen error");
             free(binary);
+            env->ReleaseStringUTFChars(str, fileName);
             return 0;
         }
         fwrite(binary, binaryLength, 1, outfile);
@@ -324,12 +345,15 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
             binaryInfo->binary = binary;
 
             add(binaryInfo);
+        } else {
+            free(name);
+            free(binary);
         }
 
         env->ReleaseStringUTFChars(str, fileName);
-    }
 
-    sBinaryFormat = binaryFormat;
+        sBinaryFormat = binaryFormat;
+    }
 
     return binaryFormat;
 }
@@ -337,7 +361,7 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nRetrieveProgramBinary
 int JNICALL Java_com_gomdev_gles_GLESShader_nLoadProgramBinary
 (JNIEnv * env, jobject obj, jint program, jint binaryFormat, jstring str)
 {
-    char* fileName = (char*)env->GetStringUTFChars(str, NULL);
+    const char* fileName = env->GetStringUTFChars(str, NULL);
 
 #ifdef DEBUG
     dump("before");
@@ -359,6 +383,7 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nLoadProgramBinary
             binaryInfo = readFile(fileName);
             if(binaryInfo == NULL) {
                 LOGE("Load() binaryInfo is NULL");
+                env->ReleaseStringUTFChars(str, fileName);
                 return 0;
             }
 
@@ -368,8 +393,9 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nLoadProgramBinary
 //        if (glProgramBinaryOES == NULL) {
 //            glProgramBinaryOES = (PFNGLPROGRAMBINARYOESPROC) eglGetProcAddress("glProgramBinaryOES");
 //        }
+        // -1 means the caller does not know the format: use the one retrieved last.
         glProgramBinary(program,
-                sBinaryFormat,
+                (binaryFormat != -1) ? binaryFormat : sBinaryFormat,
                 binaryInfo->binary,
                 binaryInfo->length);
 
@@ -397,6 +423,7 @@ int JNICALL Java_com_gomdev_gles_GLESShader_nLoadProgramBinary
 
 int JNICALL Java_com_gomdev_gles_GLESShader_nFreeBinary(JNIEnv * env, jobject obj) {
     clear();
+    return 0;
 }
 
 static void* sBuffer = NULL;
@@ -418,13 +445,22 @@ void JNICALL Java_com_gomdev_gles_GLESShader_nUnmapBuffer
     if (result == GL_FALSE) {
         LOGE("nUnmapBuffer() return false");
     }
+    sBuffer = NULL;
 }
 
 void JNICALL Java_com_gomdev_gles_GLESShader_nUploadBuffer
 (JNIEnv * env, jobject obj,  jobject bitmap, jint stride, jint x, jint y, jint width, jint height)
 {
+    if (sBuffer == NULL) {
+        LOGE("nUploadBuffer() buffer is not mapped");
+        return;
+    }
+
     char* buffer;
-    AndroidBitmap_lockPixels(env, bitmap, (void**) &buffer);
+    if (AndroidBitmap_lockPixels(env, bitmap, (void**) &buffer) != ANDROID_BITMAP_RESULT_SUCCESS) {
+        LOGE("nUploadBuffer() AndroidBitmap_lockPixels fail");
+        return;
+    }
     int i = 0;
     for (i = 0; i < height; i++) {
         memcpy(((char*)sBuffer) + width * 4 * i, buffer + (y + i) * stride * 4 + x * 4, width * 4);
