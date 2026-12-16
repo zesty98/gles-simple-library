@@ -1,0 +1,5 @@
+# 텍스트 파일은 저장소와 작업 폴더 모두 LF 로 둔다.
+* text=auto eol=lf
+# Windows 배치 파일은 CRLF 여야 cmd 에서 안전하게 돈다.
+*.bat text eol=crlf
+*.jar binary
