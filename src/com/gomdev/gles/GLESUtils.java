@@ -23,11 +23,11 @@ import android.view.Window;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
+import java.nio.charset.StandardCharsets;
 
 public final class GLESUtils {
     static final String CLASS = "GLESUtils";
@@ -223,41 +223,29 @@ public final class GLESUtils {
     public static String getStringFromReosurce(Context context, int resourceID) {
         byte[] data;
         int strLength;
-        String str = null;
         Resources res = context.getResources();
-        InputStream is = res.openRawResource(resourceID);
-        try {
-            try {
-                data = new byte[1024];
-                strLength = 0;
-                while (true) {
-                    int bytesLeft = data.length - strLength;
-                    if (bytesLeft == 0) {
-                        byte[] buf2 = new byte[data.length * 2];
-                        System.arraycopy(data, 0, buf2, 0, data.length);
-                        data = buf2;
-                        bytesLeft = data.length - strLength;
-                    }
-                    int bytesRead = is.read(data, strLength, bytesLeft);
-                    if (bytesRead <= 0) {
-                        break;
-                    }
-                    strLength += bytesRead;
+        try (InputStream is = res.openRawResource(resourceID)) {
+            data = new byte[1024];
+            strLength = 0;
+            while (true) {
+                int bytesLeft = data.length - strLength;
+                if (bytesLeft == 0) {
+                    byte[] buf2 = new byte[data.length * 2];
+                    System.arraycopy(data, 0, buf2, 0, data.length);
+                    data = buf2;
+                    bytesLeft = data.length - strLength;
                 }
-            } finally {
-                is.close();
+                int bytesRead = is.read(data, strLength, bytesLeft);
+                if (bytesRead <= 0) {
+                    break;
+                }
+                strLength += bytesRead;
             }
         } catch (IOException e) {
             throw new Resources.NotFoundException();
         }
 
-        try {
-            str = new String(data, 0, strLength, "UTF-8");
-        } catch (UnsupportedEncodingException e) {
-            Log.e(TAG, "Could not decode shader string");
-        }
-
-        return str;
+        return new String(data, 0, strLength, StandardCharsets.UTF_8);
     }
 
     public static void generateMipamp(GLESBitmapInfo src) {

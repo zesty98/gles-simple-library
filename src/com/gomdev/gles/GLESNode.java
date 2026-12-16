@@ -9,7 +9,7 @@ public class GLESNode extends GLESSpatial {
 
     protected GLESNodeListener mListener = null;
 
-    private ArrayList<GLESSpatial> mChildList = new ArrayList<GLESSpatial>();
+    private ArrayList<GLESSpatial> mChildList = new ArrayList<>();
 
     public GLESNode() {
         super();

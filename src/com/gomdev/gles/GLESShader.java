@@ -33,7 +33,7 @@ public final class GLESShader {
     private int mColorIndex = -1;
     private int mNormalIndex = -1;
 
-    private Map<String, Integer> mUniforms = new HashMap<String, Integer>();
+    private Map<String, Integer> mUniforms = new HashMap<>();
 
     private StringBuilder mCompileLog = new StringBuilder();
 
@@ -266,12 +266,15 @@ public final class GLESShader {
         return path;
     }
 
+    // binaryFormat: the value returned by retrieveProgramBinary(), or -1 to use
+    // the format of the binary retrieved last in this process.
     public int loadProgramBinary(String fileName, int binaryFormat) {
         return nLoadProgramBinary(mProgram, binaryFormat, fileName);
     }
 
-    public void retrieveProgramBinary(String fileName) {
-        nRetrieveProgramBinary(mProgram, fileName);
+    // Returns the binary format to pass to loadProgramBinary(), or 0 on failure.
+    public int retrieveProgramBinary(String fileName) {
+        return nRetrieveProgramBinary(mProgram, fileName);
     }
 
     public void setColorAttribIndex(String colorAttribName) {

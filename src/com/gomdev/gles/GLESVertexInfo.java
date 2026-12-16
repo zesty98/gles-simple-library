@@ -35,7 +35,7 @@ public final class GLESVertexInfo {
         int mNumOfElements = 0;
     }
 
-    private SparseArray<AttributeInfo> mAttribs = new SparseArray<AttributeInfo>();
+    private SparseArray<AttributeInfo> mAttribs = new SparseArray<>();
 
     private PrimitiveMode mPrimitiveMode = PrimitiveMode.TRIANGLES;
     private RenderType mRenderType = RenderType.DRAW_ELEMENTS;

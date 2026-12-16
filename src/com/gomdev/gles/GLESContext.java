@@ -1,5 +1,6 @@
 package com.gomdev.gles;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.gomdev.gles.GLESConfig.Version;
@@ -9,6 +10,8 @@ public final class GLESContext {
     static final String TAG = GLESConfig.TAG + "_" + CLASS;
     static final boolean DEBUG = GLESConfig.DEBUG;
 
+    // Holds only the application context (see setContext), so no Activity leaks.
+    @SuppressLint("StaticFieldLeak")
     private static GLESContext sContext = new GLESContext();
 
     private GLESRenderer mRenderer = null;
@@ -33,7 +36,7 @@ public final class GLESContext {
     }
 
     public void setContext(Context context) {
-        mContext = context;
+        mContext = (context != null) ? context.getApplicationContext() : null;
     }
 
     public Context getContext() {

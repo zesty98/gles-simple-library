@@ -633,9 +633,9 @@ public final class GLESMeshUtils {
                 normal[normalStride + k * 3 + 1] = normalY;
                 normal[normalStride + k * 3 + 2] = normalZ;
 
-                vertices[vertexStride + k * 3 + 0] = (float) (normalX * radius);
-                vertices[vertexStride + k * 3 + 1] = (float) (normalY * radius);
-                vertices[vertexStride + k * 3 + 2] = (float) (normalZ * radius);
+                vertices[vertexStride + k * 3 + 0] = normalX * radius;
+                vertices[vertexStride + k * 3 + 1] = normalY * radius;
+                vertices[vertexStride + k * 3 + 2] = normalZ * radius;
 
                 color[colorStride + k * 4 + 0] = r;
                 color[colorStride + k * 4 + 1] = g;
@@ -659,9 +659,6 @@ public final class GLESMeshUtils {
 
         if (useColor == true) {
             vertexInfo.setBuffer(shader.getColorAttribIndex(), color, 4);
-        } else if (useTexCoord == false) {
-            new IllegalArgumentException(
-                    "Only one of useTexCoord and useColor should be true");
         }
 
         int numOfIndex = numOfVerticalLine * numOfHorizontalLine * 6;

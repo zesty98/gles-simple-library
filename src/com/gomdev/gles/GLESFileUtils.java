@@ -38,11 +38,9 @@ public final class GLESFileUtils {
 
         File file = new File(path);
 
-        try {
-            FileOutputStream fos = new FileOutputStream(file);
+        try (FileOutputStream fos = new FileOutputStream(file)) {
             byte[] data = str.getBytes();
             fos.write(data, 0, data.length);
-            fos.close();
         } catch (FileNotFoundException e) {
             Log.e(TAG, "write() File is not existed!!!");
             e.printStackTrace();
@@ -66,15 +64,16 @@ public final class GLESFileUtils {
 
     public static String read(String path) {
         byte[] data = null;
+        int length = 0;
 
-        try {
-            FileInputStream fis = new FileInputStream(path);
+        try (FileInputStream fis = new FileInputStream(path)) {
             int size = fis.available();
             data = new byte[size];
-            while (fis.read(data) != -1) {
-                ;
+            int bytesRead;
+            while (length < size
+                    && (bytesRead = fis.read(data, length, size - length)) != -1) {
+                length += bytesRead;
             }
-            fis.close();
         } catch (FileNotFoundException e) {
             Log.d(TAG, "read() file is not existed!!!");
             e.printStackTrace();
@@ -87,7 +86,7 @@ public final class GLESFileUtils {
             return null;
         }
 
-        return new String(data);
+        return new String(data, 0, length);
     }
 
     public static boolean isExist(String path) {
@@ -105,22 +104,13 @@ public final class GLESFileUtils {
     public static boolean saveImageFile(String path, CompressFormat format,
                                         Bitmap bitmap) {
         File file = new File(path);
-        FileOutputStream out = null;
 
-        try {
-            out = new FileOutputStream(file);
-
-            if (bitmap.compress(format, 100, out)) {
-                out.close();
-                return false;
-            }
-
-            out.close();
-
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            return bitmap.compress(format, 100, out);
         } catch (Exception e) {
             e.printStackTrace();
         }
 
-        return true;
+        return false;
     }
 }
