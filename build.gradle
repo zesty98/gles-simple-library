@@ -8,8 +8,8 @@ android {
     // AGP 9.1.0 은 compileSdk 36.1 까지만 검증됐다.
     compileSdk = 36
 
-    // Java 전용이다. 꺼 두지 않으면 배포된 SDK 에 kotlin-stdlib 의존성이 딸려 간다.
-    enableKotlin = false
+    // 소스는 Kotlin 이다. AGP 9 에 들어 있는 Kotlin 지원으로 컴파일하므로 Kotlin 플러그인을 따로 쓰지 않는다.
+    // 배포된 SDK 는 kotlin-stdlib 에 의존한다.
 
     defaultConfig {
         minSdk = 21
@@ -20,10 +20,10 @@ android {
         }
     }
 
-    // 소스는 예전 구조(src/com/gomdev/gles) 그대로 둔다. 이 폴더를 통째로 복사해 쓰는 앱이 있다.
+    // 소스 폴더 구조(src/com/gomdev/gles)는 예전 그대로 둔다.
     sourceSets {
         main {
-            java.srcDirs = ['src']
+            kotlin.srcDirs = ['src']
         }
     }
 
@@ -47,7 +47,8 @@ publishing {
         release(MavenPublication) {
             groupId = 'com.gomdev'
             artifactId = 'gles'
-            version = '1.02'
+            // 2.0 부터 Kotlin API 다. 1.x 를 쓰는 앱은 코드를 고쳐야 2.0 으로 올릴 수 있다.
+            version = '2.0'
 
             afterEvaluate {
                 from components.release
