@@ -5,7 +5,8 @@ pluginManagement {
         gradlePluginPortal()
     }
     plugins {
-        id 'com.android.library' version '9.5.3'
+        // Android Studio 2025.3 이 지원하는 최신 AGP 가 9.1.0 이다(9.5.3 은 sync 실패).
+        id 'com.android.library' version '9.1.0'
     }
 }
 

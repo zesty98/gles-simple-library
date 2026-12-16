@@ -5,7 +5,8 @@ plugins {
 
 android {
     namespace = 'com.gomdev.gles'
-    compileSdk = 37
+    // AGP 9.1.0 은 compileSdk 36.1 까지만 검증됐다.
+    compileSdk = 36
 
     // Java 전용이다. 꺼 두지 않으면 배포된 SDK 에 kotlin-stdlib 의존성이 딸려 간다.
     enableKotlin = false
@@ -13,7 +14,7 @@ android {
     defaultConfig {
         minSdk = 21
 
-        // 지정하지 않으면 compileSdk(37)가 들어가 가져다 쓰는 프로젝트도 37 로 올려야 한다.
+        // 지정하지 않으면 compileSdk(36)가 들어가 가져다 쓰는 프로젝트도 36 으로 올려야 한다.
         aarMetadata {
             minCompileSdk = 21
         }
